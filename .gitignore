@@ -1,0 +1,5 @@
+build/
+renders/
+samples/
+.vs/
+*.user
