@@ -1,12 +1,12 @@
-// Flatey - audio processor.
+// Struay - audio processor.
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-using namespace flatey;
+using namespace struay;
 
-FlateyProcessor::FlateyProcessor()
+StruayProcessor::StruayProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "FLATEY", createParameterLayout())
+      apvts (*this, nullptr, "STRUAY", createParameterLayout())
 {
     params.pianoLevel = raw (id::pianoLevel);  params.felt = raw (id::felt);
     params.dynamics = raw (id::dynamics);      params.release = raw (id::release);
@@ -34,20 +34,20 @@ FlateyProcessor::FlateyProcessor()
     reloadSamples();
 }
 
-FlateyProcessor::~FlateyProcessor()
+StruayProcessor::~StruayProcessor()
 {
     apvts.removeParameterListener (id::quality, this);
     cancelPendingUpdate();
 }
 
 //==============================================================================
-bool FlateyProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool StruayProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo()
         && layouts.getMainInputChannelSet().isDisabled();
 }
 
-void FlateyProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+void StruayProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     piano.prepare (sampleRate);
     grains.prepare (sampleRate);
@@ -72,7 +72,7 @@ void FlateyProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
         k = 0.0f;
 }
 
-void FlateyProcessor::readSettings()
+void StruayProcessor::readSettings()
 {
     pianoSettings.level = params.pianoLevel->load();
     pianoSettings.felt = params.felt->load();
@@ -105,7 +105,7 @@ void FlateyProcessor::readSettings()
     reverbSettings.modulation = 0.5f;
 }
 
-void FlateyProcessor::handleMidi (const juce::MidiMessage& m)
+void StruayProcessor::handleMidi (const juce::MidiMessage& m)
 {
     if (m.isNoteOn())
     {
@@ -153,7 +153,7 @@ void FlateyProcessor::handleMidi (const juce::MidiMessage& m)
     }
 }
 
-void FlateyProcessor::renderChunk (float* left, float* right, int numSamples)
+void StruayProcessor::renderChunk (float* left, float* right, int numSamples)
 {
     piano.render (left, right, numSamples, pianoSettings);
     grains.render (left, right, numSamples, grainSettings, &visuals);
@@ -188,7 +188,7 @@ void FlateyProcessor::renderChunk (float* left, float* right, int numSamples)
     }
 }
 
-void FlateyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void StruayProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
@@ -249,18 +249,18 @@ void FlateyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
 }
 
 //==============================================================================
-void FlateyProcessor::parameterChanged (const juce::String& parameterID, float)
+void StruayProcessor::parameterChanged (const juce::String& parameterID, float)
 {
     if (parameterID == id::quality)
         triggerAsyncUpdate();
 }
 
-void FlateyProcessor::handleAsyncUpdate()
+void StruayProcessor::handleAsyncUpdate()
 {
     reloadSamples();
 }
 
-void FlateyProcessor::reloadSamples()
+void StruayProcessor::reloadSamples()
 {
     if (sampleFolder.isDirectory())
         library.load (sampleFolder, juce::roundToInt (params.quality->load()));
@@ -268,7 +268,7 @@ void FlateyProcessor::reloadSamples()
         library.load (juce::File(), 1);   // reports "not found"
 }
 
-bool FlateyProcessor::setSampleFolder (const juce::File& folder)
+bool StruayProcessor::setSampleFolder (const juce::File& folder)
 {
     const auto resolved = SampleLibrary::resolveSampleFolder (folder);
     if (! resolved.isDirectory())
@@ -280,7 +280,7 @@ bool FlateyProcessor::setSampleFolder (const juce::File& folder)
     return true;
 }
 
-void FlateyProcessor::applyPreset (int index)
+void StruayProcessor::applyPreset (int index)
 {
     const auto& presets = getFactoryPresets();
     if (index < 0 || index >= (int) presets.size())
@@ -309,7 +309,7 @@ void FlateyProcessor::applyPreset (int index)
 }
 
 //==============================================================================
-void FlateyProcessor::getStateInformation (juce::MemoryBlock& destData)
+void StruayProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     state.setProperty ("preset", presetIndex.load(), nullptr);
@@ -318,7 +318,7 @@ void FlateyProcessor::getStateInformation (juce::MemoryBlock& destData)
         copyXmlToBinary (*xml, destData);
 }
 
-void FlateyProcessor::setStateInformation (const void* data, int sizeInBytes)
+void StruayProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
     {
@@ -331,12 +331,12 @@ void FlateyProcessor::setStateInformation (const void* data, int sizeInBytes)
     }
 }
 
-juce::AudioProcessorEditor* FlateyProcessor::createEditor()
+juce::AudioProcessorEditor* StruayProcessor::createEditor()
 {
-    return new FlateyEditor (*this);
+    return new StruayEditor (*this);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new FlateyProcessor();
+    return new StruayProcessor();
 }

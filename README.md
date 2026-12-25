@@ -1,8 +1,8 @@
-# Flatey
+# Struay
 
 A sampled grand piano that can dissolve into granular soundscapes. VST3 instrument and standalone app, built with JUCE on the Salamander Grand Piano V3 samples (Yamaha C5).
 
-![Flatey interface](docs/interface.png)
+![Struay interface](docs/interface.png)
 
 ## What it does
 
@@ -12,7 +12,7 @@ A sampled grand piano that can dissolve into granular soundscapes. VST3 instrume
 
 **Space.** Tape wow and warmth, a cross-fed delay, and a large modulated reverb with an octave-up shimmer path. A limiter sits on the output.
 
-Eight presets run from a plain concert grand (`Flatey`, `Felt`, `Tape Nocturne`) to pure texture (`Frozen Fjord`, `Aurora`).
+Eight presets run from a plain concert grand (`Struay`, `Felt`, `Tape Nocturne`) to pure texture (`Frozen Fjord`, `Aurora`).
 
 ## Building (Windows)
 
@@ -20,18 +20,18 @@ Requirements: Visual Studio 2022 with the "Desktop development with C++" workloa
 
 ```powershell
 git clone --recurse-submodules <this repository>
-cd flatey
+cd struay
 ./scripts/fetch-samples.ps1
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release --target Flatey_VST3 Flatey_Standalone
+cmake --build build --config Release --target Struay_VST3 Struay_Standalone
 ```
 
 Outputs:
 
-- `build/Flatey_artefacts/Release/VST3/Flatey.vst3`
-- `build/Flatey_artefacts/Release/Standalone/Flatey.exe`
+- `build/Struay_artefacts/Release/VST3/Struay.vst3`
+- `build/Struay_artefacts/Release/Standalone/Struay.exe`
 
-To use the plugin in a DAW, copy the `Flatey.vst3` folder into `C:\Program Files\Common Files\VST3`.
+To use the plugin in a DAW, copy the `Struay.vst3` folder into `C:\Program Files\Common Files\VST3`.
 
 ## Samples
 
@@ -40,12 +40,12 @@ The samples are not stored in this repository. `scripts/fetch-samples.ps1` downl
 ## Checks
 
 ```powershell
-cmake --build build --config Release --target FlateyRenderTest FlateyHostTest
-./build/FlateyRenderTest_artefacts/Release/FlateyRenderTest.exe renders
-./build/FlateyHostTest_artefacts/Release/FlateyHostTest.exe build/Flatey_artefacts/Release/VST3/Flatey.vst3
+cmake --build build --config Release --target StruayRenderTest StruayHostTest
+./build/StruayRenderTest_artefacts/Release/StruayRenderTest.exe renders
+./build/StruayHostTest_artefacts/Release/StruayHostTest.exe build/Struay_artefacts/Release/VST3/Struay.vst3
 ```
 
-`FlateyRenderTest` plays a phrase through every preset, writes WAV files and an interface snapshot to `renders/`, and fails on silence, clipping or bad samples. `FlateyHostTest` loads the built VST3 through JUCE's VST3 host and checks that it produces sound and opens its editor.
+`StruayRenderTest` plays a phrase through every preset, writes WAV files and an interface snapshot to `renders/`, and fails on silence, clipping or bad samples. `StruayHostTest` loads the built VST3 through JUCE's VST3 host and checks that it produces sound and opens its editor.
 
 ## Layout
 

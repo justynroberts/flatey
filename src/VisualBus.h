@@ -1,11 +1,11 @@
-// Flatey - lock-free bridge carrying what the audio thread is doing to the UI.
+// Struay - lock-free bridge carrying what the audio thread is doing to the UI.
 #pragma once
 
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <array>
 #include <atomic>
 
-namespace flatey
+namespace struay
 {
 
 struct VisualEvent
@@ -53,4 +53,4 @@ private:
     std::array<VisualEvent, capacity> events;
 };
 
-} // namespace flatey
+} // namespace struay

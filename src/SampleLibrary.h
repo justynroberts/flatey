@@ -1,4 +1,4 @@
-// Flatey - loads the Salamander Grand Piano V3 samples into memory.
+// Struay - loads the Salamander Grand Piano V3 samples into memory.
 #pragma once
 
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -7,7 +7,7 @@
 #include <memory>
 #include <vector>
 
-namespace flatey
+namespace struay
 {
 
 /** One recording, held as peak-normalised 16-bit stereo with a scale factor
@@ -114,4 +114,4 @@ private:
     uint32_t seenGeneration = 0;                   // audio thread only
 };
 
-} // namespace flatey
+} // namespace struay

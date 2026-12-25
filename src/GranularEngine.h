@@ -1,4 +1,4 @@
-// Flatey - granular clouds drawn from the same piano recordings.
+// Struay - granular clouds drawn from the same piano recordings.
 // Each held key owns a cloud that scatters grains around a slowly moving
 // read position in that note's sample.
 #pragma once
@@ -7,7 +7,7 @@
 #include "SampleLibrary.h"
 #include "VisualBus.h"
 
-namespace flatey
+namespace struay
 {
 
 struct GrainSettings
@@ -378,4 +378,4 @@ private:
     float busL[maxBlock] {}, busR[maxBlock] {};
 };
 
-} // namespace flatey
+} // namespace struay

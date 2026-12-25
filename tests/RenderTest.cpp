@@ -1,4 +1,4 @@
-// Flatey - offline render check. Plays a short phrase through every factory
+// Struay - offline render check. Plays a short phrase through every factory
 // preset, writes each to a WAV file, and fails if the result is silent,
 // clipped beyond the limiter, or contains a non-finite sample.
 #include "PluginProcessor.h"
@@ -11,7 +11,7 @@ namespace
 {
     struct Stats { float peak = 0.0f; double rms = 0.0; bool finite = true; double seconds = 0.0; };
 
-    Stats render (FlateyProcessor& processor, const juce::File& wavFile, double sampleRate, int blockSize)
+    Stats render (StruayProcessor& processor, const juce::File& wavFile, double sampleRate, int blockSize)
     {
         const double lengthSeconds = 14.0;
         const int totalSamples = (int) (lengthSeconds * sampleRate);
@@ -106,15 +106,15 @@ int main (int argc, char* argv[])
                                              : juce::File::getCurrentWorkingDirectory().getChildFile ("renders");
     outputFolder.createDirectory();
 
-    FlateyProcessor processor;
+    StruayProcessor processor;
 
     const auto loadStarted = std::chrono::steady_clock::now();
-    while (processor.library.getState() == flatey::SampleLibrary::State::loading)
+    while (processor.library.getState() == struay::SampleLibrary::State::loading)
         juce::Thread::sleep (50);
 
     const double loadSeconds = std::chrono::duration<double> (std::chrono::steady_clock::now() - loadStarted).count();
 
-    if (processor.library.getState() != flatey::SampleLibrary::State::ready)
+    if (processor.library.getState() != struay::SampleLibrary::State::ready)
     {
         std::printf ("FAIL: samples did not load (%s)\n", processor.library.getStatusText().toRawUTF8());
         return 2;
@@ -126,11 +126,11 @@ int main (int argc, char* argv[])
     {
         processor.applyPreset (3);
         std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
-        auto* flateyEditor = dynamic_cast<FlateyEditor*> (editor.get());
+        auto* struayEditor = dynamic_cast<StruayEditor*> (editor.get());
         juce::Random r (7);
         const int chord[] { 38, 50, 57, 62, 65, 69, 74, 81 };
 
-        flateyEditor->advance (0.016);
+        struayEditor->advance (0.016);
         for (int f = 0; f < 240; ++f)
         {
             processor.visuals.outputLevel = 0.32f + 0.2f * std::sin ((float) f * 0.05f);
@@ -142,18 +142,18 @@ int main (int argc, char* argv[])
             {
                 const int n = chord[(f / 40) % 8];
                 processor.visuals.heldKeys[(size_t) n] = 0.7f;
-                processor.visuals.push ({ flatey::VisualEvent::noteOn, ((float) n - 21.0f) / 87.0f, 0.7f, 0.5f, 0.0f, 0.0f });
+                processor.visuals.push ({ struay::VisualEvent::noteOn, ((float) n - 21.0f) / 87.0f, 0.7f, 0.5f, 0.0f, 0.0f });
             }
 
             for (int k = 0; k < 2; ++k)
             {
                 const int n = chord[r.nextInt (8)];
                 const float oct = r.nextFloat() < 0.2f ? 1.0f : (r.nextFloat() < 0.15f ? -1.0f : 0.0f);
-                processor.visuals.push ({ flatey::VisualEvent::grain, ((float) n - 21.0f) / 87.0f, 0.4f + 0.5f * r.nextFloat(),
+                processor.visuals.push ({ struay::VisualEvent::grain, ((float) n - 21.0f) / 87.0f, 0.4f + 0.5f * r.nextFloat(),
                                           r.nextFloat(), 0.2f + 0.6f * r.nextFloat(), oct });
             }
 
-            flateyEditor->advance (1.0 / 60.0);
+            struayEditor->advance (1.0 / 60.0);
         }
 
         const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 1.0f);
@@ -168,7 +168,7 @@ int main (int argc, char* argv[])
 
     const double sampleRate = 48000.0;
     bool allGood = true;
-    const auto& presets = flatey::getFactoryPresets();
+    const auto& presets = struay::getFactoryPresets();
 
     for (size_t i = 0; i < presets.size(); ++i)
     {

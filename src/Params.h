@@ -1,9 +1,9 @@
-// Flatey - parameter ids, layout and factory presets.
+// Struay - parameter ids, layout and factory presets.
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace flatey
+namespace struay
 {
 
 namespace id
@@ -134,7 +134,7 @@ inline const std::vector<Preset>& getFactoryPresets()
 {
     static const std::vector<Preset> presets
     {
-        { "Flatey", {} },
+        { "Struay", {} },
 
         { "Felt", {
             { id::felt, 0.85f }, { id::noise, 0.85f }, { id::dynamics, 0.55f }, { id::release, 0.45f },
@@ -179,4 +179,4 @@ inline const std::vector<Preset>& getFactoryPresets()
     return presets;
 }
 
-} // namespace flatey
+} // namespace struay

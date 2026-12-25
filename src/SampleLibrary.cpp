@@ -1,9 +1,9 @@
-// Flatey - sample loading.
+// Struay - sample loading.
 #include "SampleLibrary.h"
 
 #include <thread>
 
-namespace flatey
+namespace struay
 {
 
 namespace
@@ -43,7 +43,7 @@ namespace
     juce::File settingsFile()
     {
         return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-                 .getChildFile ("Flatey").getChildFile ("samples-folder.txt");
+                 .getChildFile ("Struay").getChildFile ("samples-folder.txt");
     }
 
     std::unique_ptr<Sample> loadSample (juce::AudioFormatManager& formats, const juce::File& file,
@@ -131,7 +131,7 @@ namespace
 }
 
 //==============================================================================
-SampleLibrary::SampleLibrary() : juce::Thread ("Flatey sample loader") {}
+SampleLibrary::SampleLibrary() : juce::Thread ("Struay sample loader") {}
 
 SampleLibrary::~SampleLibrary()
 {
@@ -162,11 +162,11 @@ juce::File SampleLibrary::findDefaultFolder()
     if (saved.existsAsFile())
         candidates.add (juce::File (saved.loadFileAsString().trim()));
 
-   #ifdef FLATEY_DEV_SAMPLE_DIR
-    candidates.add (juce::File (FLATEY_DEV_SAMPLE_DIR));
+   #ifdef STRUAY_DEV_SAMPLE_DIR
+    candidates.add (juce::File (STRUAY_DEV_SAMPLE_DIR));
    #endif
 
-    const auto documents = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Flatey");
+    const auto documents = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Struay");
     candidates.add (documents);
     candidates.add (documents.getChildFile ("Samples"));
 
@@ -442,4 +442,4 @@ std::shared_ptr<SampleSet> SampleLibrary::buildSet (const juce::File& sampleFold
     return set;
 }
 
-} // namespace flatey
+} // namespace struay

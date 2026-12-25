@@ -1,4 +1,4 @@
-// Flatey - effects: tape wobble/warmth, ping-pong delay, shimmer reverb.
+// Struay - effects: tape wobble/warmth, ping-pong delay, shimmer reverb.
 #pragma once
 
 #include <juce_audio_basics/juce_audio_basics.h>
@@ -6,7 +6,7 @@
 #include <cmath>
 #include <vector>
 
-namespace flatey
+namespace struay
 {
 
 constexpr float kPi = 3.14159265358979323846f;
@@ -426,4 +426,4 @@ private:
     float sizeSmooth = -1.0f;
 };
 
-} // namespace flatey
+} // namespace struay

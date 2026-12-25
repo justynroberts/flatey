@@ -1,8 +1,8 @@
-// Flatey - interface.
+// Struay - interface.
 #include "PluginEditor.h"
 
-using namespace flatey;
-using namespace flatey::ui;
+using namespace struay;
+using namespace struay::ui;
 
 namespace
 {
@@ -31,9 +31,13 @@ namespace
     }
 }
 
-juce::Font flatey::ui::lightFont (float height, float kerning)
+juce::Font struay::ui::lightFont (float height, float kerning)
 {
+   #if JUCE_MAC
+    return juce::Font (juce::FontOptions ("Helvetica Neue", "Light", height).withKerningFactor (kerning)); // Segoe UI is Windows only
+   #else
     return juce::Font (juce::FontOptions ("Segoe UI", "Light", height).withKerningFactor (kerning));
+   #endif
 }
 
 //==============================================================================
@@ -100,7 +104,10 @@ void Dial::paint (juce::Graphics& g)
     else
     {
         g.setColour (colours::ink.withAlpha (0.58f));
-        g.setFont (lightFont (10.5f, 0.14f));
+        auto labelFont = lightFont (10.5f, 0.14f);
+        for (float kerning = 0.12f; kerning > 0.0f && juce::GlyphArrangement::getStringWidth (labelFont, label) > textArea.getWidth() - 9.0f; kerning -= 0.02f)
+            labelFont = lightFont (10.5f, kerning); // tighten rather than clip
+        g.setFont (labelFont);
         g.drawText (label, textArea, juce::Justification::centred, false);
     }
 }
@@ -220,7 +227,7 @@ void KeyStrip::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-FlateyEditor::FlateyEditor (FlateyProcessor& p)
+StruayEditor::StruayEditor (StruayProcessor& p)
     : AudioProcessorEditor (p),
       owner (p),
       keyStrip (p.keyboardState, p.visuals),
@@ -305,9 +312,9 @@ FlateyEditor::FlateyEditor (FlateyProcessor& p)
     setSize (designWidth, designHeight);
 }
 
-FlateyEditor::~FlateyEditor() = default;
+StruayEditor::~StruayEditor() = default;
 
-Dial& FlateyEditor::addDial (Section& section, const char* paramId, const juce::String& label)
+Dial& StruayEditor::addDial (Section& section, const char* paramId, const juce::String& label)
 {
     auto* dial = dials.add (new Dial (owner.apvts, paramId, label));
     addAndMakeVisible (dial);
@@ -316,7 +323,7 @@ Dial& FlateyEditor::addDial (Section& section, const char* paramId, const juce::
 }
 
 //==============================================================================
-void FlateyEditor::resized()
+void StruayEditor::resized()
 {
     const int margin = 28, gap = 16, pad = 14;
     const int panelTop = 388, panelHeight = 232, titleHeight = 36, rowHeight = 92;
@@ -355,13 +362,13 @@ void FlateyEditor::resized()
     statusArea = { getWidth() - margin - 330, 20, 330, 40 };
 }
 
-float FlateyEditor::keyX (float pitch) const
+float StruayEditor::keyX (float pitch) const
 {
     const int note = 21 + juce::roundToInt (pitch * 87.0f);
     return (float) keyStrip.getX() + keyStrip.keyCentre (note);
 }
 
-float FlateyEditor::ribbonY (int ribbon, float x) const
+float StruayEditor::ribbonY (int ribbon, float x) const
 {
     const float nx = x / (float) juce::jmax (1, getWidth());
     const float r = (float) ribbon;
@@ -375,7 +382,7 @@ float FlateyEditor::ribbonY (int ribbon, float x) const
 }
 
 //==============================================================================
-void FlateyEditor::frame (double timestamp)
+void StruayEditor::frame (double timestamp)
 {
     // With nothing sounding, every other display refresh is plenty.
     // Paced by the clock, not by the display: 60 frames a second while something
@@ -502,7 +509,7 @@ void FlateyEditor::frame (double timestamp)
 }
 
 //==============================================================================
-void FlateyEditor::renderBackdrop()
+void StruayEditor::renderBackdrop()
 {
     const int w = juce::jmax (1, getWidth() / 2), h = juce::jmax (1, getHeight() / 2);
     if (backdrop.getWidth() != w || backdrop.getHeight() != h)
@@ -532,7 +539,7 @@ void FlateyEditor::renderBackdrop()
     }
 }
 
-void FlateyEditor::renderCanvas()
+void StruayEditor::renderCanvas()
 {
     // The ribbons are soft shapes, so they are drawn at half size on top of the
     // backdrop and scaled up: a fraction of the fill work, and no visible loss.
@@ -546,7 +553,7 @@ void FlateyEditor::renderCanvas()
     paintRibbons (g);
 }
 
-void FlateyEditor::paintRibbons (juce::Graphics& g)
+void StruayEditor::paintRibbons (juce::Graphics& g)
 {
     const juce::Colour ribbonColours[numRibbons] {
         colours::glacier, colours::lilac, colours::blush, colours::lichen, colours::glacier, juce::Colour (0xff7d8aa3)
@@ -601,7 +608,7 @@ void FlateyEditor::paintRibbons (juce::Graphics& g)
     }
 }
 
-void FlateyEditor::paintParticles (juce::Graphics& g)
+void StruayEditor::paintParticles (juce::Graphics& g)
 {
     const float keysTop = (float) sections[0].bounds.getY() - 6.0f;
 
@@ -637,11 +644,11 @@ void FlateyEditor::paintParticles (juce::Graphics& g)
     g.setOpacity (1.0f);
 }
 
-void FlateyEditor::paintHeader (juce::Graphics& g)
+void StruayEditor::paintHeader (juce::Graphics& g)
 {
     g.setColour (colours::ink.withAlpha (0.86f));
     g.setFont (lightFont (30.0f, 0.42f));
-    g.drawText ("FLATEY", 30, 16, 300, 38, juce::Justification::centredLeft, false);
+    g.drawText ("STRUAY", 30, 16, 300, 38, juce::Justification::centredLeft, false);
 
     g.setColour (colours::ink.withAlpha (0.42f));
     g.setFont (lightFont (11.5f, 0.2f));
@@ -708,7 +715,7 @@ void FlateyEditor::paintHeader (juce::Graphics& g)
     }
 }
 
-void FlateyEditor::paintSections (juce::Graphics& g)
+void StruayEditor::paintSections (juce::Graphics& g)
 {
     const juce::Colour accents[] { colours::glacier, colours::lilac, colours::blush };
 
@@ -736,7 +743,7 @@ void FlateyEditor::paintSections (juce::Graphics& g)
 
 }
 
-void FlateyEditor::paint (juce::Graphics& g)
+void StruayEditor::paint (juce::Graphics& g)
 {
     if (backdrop.isNull())
         renderBackdrop();
@@ -769,7 +776,7 @@ void FlateyEditor::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-void FlateyEditor::mouseDown (const juce::MouseEvent& e)
+void StruayEditor::mouseDown (const juce::MouseEvent& e)
 {
     const auto presetCount = (int) getFactoryPresets().size();
     const auto point = e.getPosition();
@@ -784,7 +791,7 @@ void FlateyEditor::mouseDown (const juce::MouseEvent& e)
         showLibraryMenu();
 }
 
-void FlateyEditor::showPresetMenu()
+void StruayEditor::showPresetMenu()
 {
     juce::PopupMenu menu;
     menu.setLookAndFeel (&menuLook);
@@ -793,7 +800,7 @@ void FlateyEditor::showPresetMenu()
     for (size_t i = 0; i < presets.size(); ++i)
         menu.addItem ((int) i + 1, presets[i].name, true, (int) i == owner.getPresetIndex());
 
-    juce::Component::SafePointer<FlateyEditor> safe (this);
+    juce::Component::SafePointer<StruayEditor> safe (this);
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
                                                   .withTargetScreenArea (localAreaToGlobal (presetArea))
                                                   .withMinimumWidth (220),
@@ -804,7 +811,7 @@ void FlateyEditor::showPresetMenu()
                         });
 }
 
-void FlateyEditor::showLibraryMenu()
+void StruayEditor::showLibraryMenu()
 {
     juce::PopupMenu menu;
     menu.setLookAndFeel (&menuLook);
@@ -823,7 +830,7 @@ void FlateyEditor::showLibraryMenu()
     if (folder.isDirectory())
         menu.addItem (11, folder.getFullPathName(), false);
 
-    juce::Component::SafePointer<FlateyEditor> safe (this);
+    juce::Component::SafePointer<StruayEditor> safe (this);
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
                                                   .withTargetScreenArea (localAreaToGlobal (statusArea)),
                         [safe] (int result)
@@ -851,7 +858,7 @@ void FlateyEditor::showLibraryMenu()
 
                                                                 if (! safe->owner.setSampleFolder (chosen))
                                                                     juce::AlertWindow::showMessageBoxAsync (
-                                                                        juce::MessageBoxIconType::InfoIcon, "Flatey",
+                                                                        juce::MessageBoxIconType::InfoIcon, "Struay",
                                                                         "That folder does not contain the Salamander Grand Piano V3 samples (A0v1.flac and friends).");
                                                             });
                             }

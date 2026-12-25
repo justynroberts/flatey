@@ -1,4 +1,4 @@
-// Flatey - loads the built .vst3 the way a DAW would, plays a note through it
+// Struay - loads the built .vst3 the way a DAW would, plays a note through it
 // and checks that sound comes out.
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -10,7 +10,7 @@ int main (int argc, char* argv[])
 
     if (argc < 2)
     {
-        std::printf ("usage: FlateyHostTest <path to Flatey.vst3>\n");
+        std::printf ("usage: StruayHostTest <path to Struay.vst3>\n");
         return 2;
     }
 

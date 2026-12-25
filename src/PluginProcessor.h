@@ -1,4 +1,4 @@
-// Flatey - audio processor.
+// Struay - audio processor.
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -11,13 +11,13 @@
 #include "SampleLibrary.h"
 #include "VisualBus.h"
 
-class FlateyProcessor final : public juce::AudioProcessor,
+class StruayProcessor final : public juce::AudioProcessor,
                               private juce::AudioProcessorValueTreeState::Listener,
                               private juce::AsyncUpdater
 {
 public:
-    FlateyProcessor();
-    ~FlateyProcessor() override;
+    StruayProcessor();
+    ~StruayProcessor() override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -27,7 +27,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override                         { return true; }
 
-    const juce::String getName() const override             { return "Flatey"; }
+    const juce::String getName() const override             { return "Struay"; }
     bool acceptsMidi() const override                       { return true; }
     bool producesMidi() const override                      { return false; }
     bool isMidiEffect() const override                      { return false; }
@@ -51,8 +51,8 @@ public:
     void reloadSamples();
 
     juce::AudioProcessorValueTreeState apvts;
-    flatey::SampleLibrary library;
-    flatey::VisualBus visuals;
+    struay::SampleLibrary library;
+    struay::VisualBus visuals;
     juce::MidiKeyboardState keyboardState;
 
 private:
@@ -73,24 +73,24 @@ private:
                            *revDamp, *revShimmer, *revMix, *width, *outGain;
     } params {};
 
-    std::shared_ptr<const flatey::SampleSet> activeSet;   // audio thread
-    flatey::PianoEngine piano;
-    flatey::GranularEngine grains;
-    flatey::Tape tape;
-    flatey::PingPongDelay delay;
-    flatey::ShimmerReverb reverb;
+    std::shared_ptr<const struay::SampleSet> activeSet;   // audio thread
+    struay::PianoEngine piano;
+    struay::GranularEngine grains;
+    struay::Tape tape;
+    struay::PingPongDelay delay;
+    struay::ShimmerReverb reverb;
     juce::dsp::Limiter<float> limiter;
 
-    flatey::PianoSettings pianoSettings;
-    flatey::GrainSettings grainSettings;
-    flatey::ShimmerReverb::Settings reverbSettings;
+    struay::PianoSettings pianoSettings;
+    struay::GrainSettings grainSettings;
+    struay::ShimmerReverb::Settings reverbSettings;
 
     float reverbMixSmooth = 0.0f, widthSmooth = 1.0f, gainSmooth = 1.0f;
     float outputPeak = 0.0f, pianoPeak = 0.0f, grainPeak = 0.0f;
-    float wetL[flatey::PianoEngine::maxBlock] {}, wetR[flatey::PianoEngine::maxBlock] {};
+    float wetL[struay::PianoEngine::maxBlock] {}, wetR[struay::PianoEngine::maxBlock] {};
 
     juce::File sampleFolder;
     std::atomic<int> presetIndex { 0 };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FlateyProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StruayProcessor)
 };

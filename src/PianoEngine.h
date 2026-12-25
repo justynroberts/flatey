@@ -1,11 +1,11 @@
-// Flatey - the playable piano: velocity layers, continuous pedalling,
+// Struay - the playable piano: velocity layers, continuous pedalling,
 // release resonances and mechanical noises.
 #pragma once
 
 #include "Effects.h"
 #include "SampleLibrary.h"
 
-namespace flatey
+namespace struay
 {
 
 struct PianoSettings
@@ -386,4 +386,4 @@ private:
     float washInL[maxBlock] {}, washInR[maxBlock] {}, washOutL[maxBlock] {}, washOutR[maxBlock] {};
 };
 
-} // namespace flatey
+} // namespace struay

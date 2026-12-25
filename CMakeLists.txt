@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Flatey VERSION 0.1.0 LANGUAGES C CXX)
+project(Struay VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,12 +8,12 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 add_subdirectory(JUCE)
 
-set(FLATEY_SOURCES
+set(STRUAY_SOURCES
     src/PluginProcessor.cpp
     src/PluginEditor.cpp
     src/SampleLibrary.cpp)
 
-set(FLATEY_DEFINITIONS
+set(STRUAY_DEFINITIONS
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
@@ -23,14 +23,15 @@ set(FLATEY_DEFINITIONS
     JUCE_USE_OGGVORBIS=0
     JUCE_USE_MP3AUDIOFORMAT=0
     # During development the samples are picked up straight from this checkout.
-    FLATEY_DEV_SAMPLE_DIR="${CMAKE_SOURCE_DIR}/samples/SalamanderGrandPiano")
+    STRUAY_DEV_SAMPLE_DIR="${CMAKE_SOURCE_DIR}/samples/SalamanderGrandPiano")
 
-juce_add_plugin(Flatey
-    COMPANY_NAME "Flatey"
-    PLUGIN_MANUFACTURER_CODE Flty
-    PLUGIN_CODE Flt1
+juce_add_plugin(Struay
+    COMPANY_NAME "Fintonlabs"
+    BUNDLE_ID com.fintonlabs.struay
+    PLUGIN_MANUFACTURER_CODE Fntl
+    PLUGIN_CODE Stry
     FORMATS VST3 Standalone
-    PRODUCT_NAME "Flatey"
+    PRODUCT_NAME "Struay"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
@@ -41,10 +42,10 @@ juce_add_plugin(Flatey
     NEEDS_WEB_BROWSER FALSE
     NEEDS_CURL FALSE)
 
-target_sources(Flatey PRIVATE ${FLATEY_SOURCES})
-target_compile_definitions(Flatey PUBLIC ${FLATEY_DEFINITIONS})
+target_sources(Struay PRIVATE ${STRUAY_SOURCES})
+target_compile_definitions(Struay PUBLIC ${STRUAY_DEFINITIONS})
 
-target_link_libraries(Flatey
+target_link_libraries(Struay
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp
@@ -53,29 +54,29 @@ target_link_libraries(Flatey
         juce::juce_recommended_lto_flags)
 
 if(MSVC)
-    target_compile_options(Flatey PRIVATE /W4 /fp:fast)
+    target_compile_options(Struay PRIVATE /W4 /fp:fast)
 endif()
 
 # Offline check: plays every preset through the processor and writes WAV files.
-juce_add_console_app(FlateyRenderTest PRODUCT_NAME "FlateyRenderTest")
-target_sources(FlateyRenderTest PRIVATE tests/RenderTest.cpp ${FLATEY_SOURCES})
-target_include_directories(FlateyRenderTest PRIVATE src)
-target_compile_definitions(FlateyRenderTest PRIVATE ${FLATEY_DEFINITIONS} JucePlugin_Name="Flatey")
-target_link_libraries(FlateyRenderTest
+juce_add_console_app(StruayRenderTest PRODUCT_NAME "StruayRenderTest")
+target_sources(StruayRenderTest PRIVATE tests/RenderTest.cpp ${STRUAY_SOURCES})
+target_include_directories(StruayRenderTest PRIVATE src)
+target_compile_definitions(StruayRenderTest PRIVATE ${STRUAY_DEFINITIONS} JucePlugin_Name="Struay")
+target_link_libraries(StruayRenderTest
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_config_flags)
 
 # Host check: loads the built VST3 through JUCE's own VST3 host, as a DAW would.
-juce_add_console_app(FlateyHostTest PRODUCT_NAME "FlateyHostTest")
-target_sources(FlateyHostTest PRIVATE tests/HostTest.cpp)
-target_compile_definitions(FlateyHostTest PRIVATE
+juce_add_console_app(StruayHostTest PRODUCT_NAME "StruayHostTest")
+target_sources(StruayHostTest PRIVATE tests/HostTest.cpp)
+target_compile_definitions(StruayHostTest PRIVATE
     JUCE_PLUGINHOST_VST3=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0)
-target_link_libraries(FlateyHostTest
+target_link_libraries(StruayHostTest
     PRIVATE
         juce::juce_audio_processors
         juce::juce_recommended_config_flags)
-add_dependencies(FlateyHostTest Flatey_VST3)
+add_dependencies(StruayHostTest Struay_VST3)

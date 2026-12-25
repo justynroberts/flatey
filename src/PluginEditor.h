@@ -1,9 +1,9 @@
-// Flatey - interface: a white, slowly flowing canvas that moves with the sound.
+// Struay - interface: a white, slowly flowing canvas that moves with the sound.
 #pragma once
 
 #include "PluginProcessor.h"
 
-namespace flatey::ui
+namespace struay::ui
 {
     namespace colours
     {
@@ -55,7 +55,7 @@ namespace flatey::ui
     class KeyStrip final : public juce::Component
     {
     public:
-        KeyStrip (juce::MidiKeyboardState& state, flatey::VisualBus& bus);
+        KeyStrip (juce::MidiKeyboardState& state, struay::VisualBus& bus);
         ~KeyStrip() override;
 
         void paint (juce::Graphics&) override;
@@ -73,17 +73,17 @@ namespace flatey::ui
         void play (int note, float velocity);
 
         juce::MidiKeyboardState& keyboard;
-        flatey::VisualBus& visuals;
+        struay::VisualBus& visuals;
         int mouseNote = -1;
     };
 }
 
 //==============================================================================
-class FlateyEditor final : public juce::AudioProcessorEditor
+class StruayEditor final : public juce::AudioProcessorEditor
 {
 public:
-    explicit FlateyEditor (FlateyProcessor&);
-    ~FlateyEditor() override;
+    explicit StruayEditor (StruayProcessor&);
+    ~StruayEditor() override;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -110,7 +110,7 @@ private:
         juce::String title;
         juce::Rectangle<int> bounds;
         int columns = 1;
-        std::vector<flatey::ui::Dial*> dials;
+        std::vector<struay::ui::Dial*> dials;
     };
 
     void frame (double timestampSeconds);
@@ -126,16 +126,16 @@ private:
     float keyX (float pitch) const;
     void showPresetMenu();
     void showLibraryMenu();
-    flatey::ui::Dial& addDial (Section&, const char* paramId, const juce::String& label);
+    struay::ui::Dial& addDial (Section&, const char* paramId, const juce::String& label);
 
-    FlateyProcessor& owner;
+    StruayProcessor& owner;
     juce::LookAndFeel_V4 menuLook;
 
-    flatey::ui::Overlay headerOverlay, panelOverlay;
+    struay::ui::Overlay headerOverlay, panelOverlay;
     juce::String headerSignature;
-    juce::OwnedArray<flatey::ui::Dial> dials;
+    juce::OwnedArray<struay::ui::Dial> dials;
     std::array<Section, 3> sections;
-    flatey::ui::KeyStrip keyStrip;
+    struay::ui::KeyStrip keyStrip;
 
     juce::Rectangle<int> presetArea, presetPrev, presetNext, statusArea;
     std::unique_ptr<juce::FileChooser> chooser;
@@ -159,5 +159,5 @@ private:
 
     juce::VBlankAttachment vblank;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FlateyEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StruayEditor)
 };
