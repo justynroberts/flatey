@@ -12,7 +12,7 @@ A sampled grand piano that can dissolve into granular soundscapes. VST3 instrume
 
 **Space.** Tape wow and warmth, a cross-fed delay, and a large modulated reverb with an octave-up shimmer path. A limiter sits on the output.
 
-Eight presets run from a plain concert grand (`Struay`, `Felt`, `Tape Nocturne`) to pure texture (`Frozen Fjord`, `Aurora`).
+42 presets in six groups (Piano, Tape, Clouds, Frozen, Deep and Strange) run from a plain concert grand (`Struay`, `Concert Hall`, `Felt`) to pure texture (`Black Ice`, `Aurora`, `Swarm`). The arrows step through them and the name opens the list.
 
 ## Building (Windows)
 

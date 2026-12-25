@@ -40,7 +40,20 @@ namespace
         return all;
     }
 
-    juce::File settingsFile()
+    // Shared with the Audio by Fintonlabs installer, which puts the samples here.
+    juce::File dataFolder()
+    {
+        return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+                #if JUCE_MAC
+                 .getChildFile ("Application Support")
+                #endif
+                 .getChildFile ("Struay");
+    }
+
+    juce::File settingsFile()     { return dataFolder().getChildFile ("samples-folder.txt"); }
+
+    // Where versions before 0.2.0 kept it on a Mac.
+    juce::File oldSettingsFile()
     {
         return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
                  .getChildFile ("Struay").getChildFile ("samples-folder.txt");
@@ -158,9 +171,11 @@ juce::File SampleLibrary::findDefaultFolder()
 {
     juce::Array<juce::File> candidates;
 
-    const auto saved = settingsFile();
-    if (saved.existsAsFile())
-        candidates.add (juce::File (saved.loadFileAsString().trim()));
+    for (const auto& saved : { settingsFile(), oldSettingsFile() })
+        if (const auto path = saved.loadFileAsString().trim(); juce::File::isAbsolutePath (path))
+            candidates.add (juce::File (path));
+
+    candidates.add (dataFolder().getChildFile ("SalamanderGrandPiano"));
 
    #ifdef STRUAY_DEV_SAMPLE_DIR
     candidates.add (juce::File (STRUAY_DEV_SAMPLE_DIR));

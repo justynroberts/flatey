@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Struay VERSION 0.1.0 LANGUAGES C CXX)
+project(Struay VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,9 +21,13 @@ set(STRUAY_DEFINITIONS
     JUCE_REPORT_APP_USAGE=0
     JUCE_USE_FLAC=1
     JUCE_USE_OGGVORBIS=0
-    JUCE_USE_MP3AUDIOFORMAT=0
-    # During development the samples are picked up straight from this checkout.
-    STRUAY_DEV_SAMPLE_DIR="${CMAKE_SOURCE_DIR}/samples/SalamanderGrandPiano")
+    JUCE_USE_MP3AUDIOFORMAT=0)
+
+# During development the samples are picked up straight from this checkout. Turn off for a build other people will get.
+option(STRUAY_DEV_SAMPLES "Also look for samples in this checkout" ON)
+if(STRUAY_DEV_SAMPLES)
+    list(APPEND STRUAY_DEFINITIONS STRUAY_DEV_SAMPLE_DIR="${CMAKE_SOURCE_DIR}/samples/SalamanderGrandPiano")
+endif()
 
 juce_add_plugin(Struay
     COMPANY_NAME "Fintonlabs"

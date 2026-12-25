@@ -778,13 +778,15 @@ void StruayEditor::paint (juce::Graphics& g)
 //==============================================================================
 void StruayEditor::mouseDown (const juce::MouseEvent& e)
 {
-    const auto presetCount = (int) getFactoryPresets().size();
+    const auto& order = getPresetOrder();
+    const auto presetCount = (int) order.size();
+    const int place = (int) (std::find (order.begin(), order.end(), owner.getPresetIndex()) - order.begin()) % presetCount;
     const auto point = e.getPosition();
 
     if (presetPrev.contains (point))
-        owner.applyPreset ((owner.getPresetIndex() + presetCount - 1) % presetCount);
+        owner.applyPreset (order[(size_t) ((place + presetCount - 1) % presetCount)]);
     else if (presetNext.contains (point))
-        owner.applyPreset ((owner.getPresetIndex() + 1) % presetCount);
+        owner.applyPreset (order[(size_t) ((place + 1) % presetCount)]);
     else if (presetArea.contains (point))
         showPresetMenu();
     else if (statusArea.contains (point))
@@ -797,8 +799,17 @@ void StruayEditor::showPresetMenu()
     menu.setLookAndFeel (&menuLook);
 
     const auto& presets = getFactoryPresets();
-    for (size_t i = 0; i < presets.size(); ++i)
-        menu.addItem ((int) i + 1, presets[i].name, true, (int) i == owner.getPresetIndex());
+    juce::String group;
+    for (const int i : getPresetOrder())
+    {
+        const auto& preset = presets[(size_t) i];
+        if (group != preset.group)
+        {
+            group = preset.group;
+            menu.addSectionHeader (group);
+        }
+        menu.addItem (i + 1, preset.name, true, i == owner.getPresetIndex());
+    }
 
     juce::Component::SafePointer<StruayEditor> safe (this);
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
